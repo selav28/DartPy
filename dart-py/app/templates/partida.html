@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Partida {{ match.game_type }}</title>
+    <style>
+        body { background:#1e1e1e; color:white; font-family:Arial; text-align:center; }
+        #scoreboard { display:flex; justify-content:center; gap:40px; margin-top:40px; }
+        .player { padding:20px; background:#2c2c2c; border-radius:15px; width:200px; }
+        .score { font-size:48px; }
+        #controls { margin-top:40px; }
+        input, button { padding:10px; font-size:16px; border-radius:5px; }
+    </style>
+</head>
+<body>
+    <h1>Partida {{ match.game_type }}</h1>
+
+    <div id="scoreboard">
+        {% for mp in match.players %}
+            <div class="player" id="player-{{ loop.index0 }}">
+                <h2>{{ mp.player.name }}</h2>
+                <div class="score">{{ mp.score }}</div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div id="controls">
+        <input type="number" id="pointsInput" placeholder="Puntos">
+        <button onclick="submitScore()">Lanzar</button>
+    </div>
+
+    <script>
+    (function () {
+        function highlightTurn() {
+            document.querySelectorAll(".player").forEach((el, i) => {
+                el.style.border = i === match.current_turn ? "3px solid #00ff00" : "none";
+            });
+        }
+
+        highlightTurn();
+
+        async function submitScore() {
+            const puntos = parseInt(document.getElementById("pointsInput").value);
+
+            const res = await fetch(`/partida/${match.id}/tirar`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(puntos)
+            });
+
+            const data = await res.json();
+
+            if (data.error) {
+                alert(data.error);
+                return;
+            }
+
+            document.querySelectorAll(".score").forEach((el, i) => {
+                el.textContent = data.scores[i].score;
+            });
+
+            currentTurnIndex = data.current_turn;
+            highlightTurn();
+
+            if (data.resultado === "BUST") alert("BUST!");
+            if (data.resultado === "WIN") alert("¡Tenemos ganador!");
+
+            document.getElementById("pointsInput").value = "";
+        }
+
+        window.submitScore = submitScore;
+    })();
+    </script>
+</body>
+</html>

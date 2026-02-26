@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Estadísticas de Jugadores</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #1637f1;
+        }
+        table {
+            width: 90%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+        th {
+            background: #57a6e7;
+            color: white;
+        }
+        img {
+            max-width: 60px;
+            max-height: 60px;
+            border-radius: 50%;
+        }
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #1637f1;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h1>Estadísticas de Jugadores</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Foto</th>
+                <th>Nombre</th>
+                <th>Mote</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for player in players %}
+            <tr>
+                <td>{{ player.id }}</td>
+                <td>
+                    {% if player.photo %}
+                        <img src="{{ player.photo }}" alt="{{ player.name }}">
+                    {% else %}
+                        <span>Sin foto</span>
+                    {% endif %}
+                </td>
+                <td>{{ player.name }}</td>
+                <td>{{ player.nickname or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="/estadisticas">Volver a Estadísticas</a>
+</body>
+</html>

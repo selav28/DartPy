@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Nueva Partida</title>
+<style>
+body {
+    background: #1e1e1e;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 40px;
+}
+h1, h2 { margin-bottom: 20px; }
+select {
+    font-size: 1.2em;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: none;
+    width: 120px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+.slider-container {
+    margin: 20px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2em;
+}
+.teams-container {
+    display: flex;
+    justify-content: space-around;
+    gap: 40px;
+    margin-top: 20px;
+}
+.team {
+    background: #2c2c2c;
+    padding: 20px;
+    border-radius: 15px;
+    width: 300px;
+    position: relative;
+}
+.team h3 { margin-top: 0; }
+input[type="text"] {
+    padding: 8px;
+    margin: 5px 0;
+    border-radius: 5px;
+    border: none;
+    width: 90%;
+    font-size: 1em;
+}
+.dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 90%;
+    background: #3a3a3a;
+    border-radius: 5px;
+    text-align: left;
+    max-height: 150px;
+    overflow-y: auto;
+    z-index: 10;
+}
+.dropdown div {
+    padding: 5px 10px;
+    cursor: pointer;
+}
+.dropdown div:hover {
+    background: #555;
+}
+button {
+    cursor: pointer;
+    background: #00b300;
+    color: white;
+    font-weight: bold;
+    font-size: 1.1em;
+    padding: 10px 30px;
+    border-radius: 10px;
+    border: none;
+    margin-top: 20px;
+}
+button:hover {
+    background: #00ff00;
+    color: black;
+}
+</style>
+</head>
+<body>
+<h1>Crear nueva partida</h1>
+
+<form method="post" action="/crear-partida">
+
+    <h2>Selecciona modalidad</h2>
+    <select name="game_type">
+        <option value="301">301</option>
+        <option value="501">501</option>
+        <option value="701">701</option>
+        <option value="cricket">Cricket</option>
+    </select>
+
+    <div class="slider-container">
+        <label for="modeSlider">Tipo de partida:</label>
+        <input type="range" id="modeSlider" min="1" max="2" value="1" step="1">
+        <span id="modeLabel">1v1</span>
+    </div>
+
+    <div class="teams-container">
+        <div class="team" id="team1"><h3>Equipo 1</h3></div>
+        <div class="team" id="team2"><h3>Equipo 2</h3></div>
+    </div>
+
+    <button type="submit">Empezar partida</button>
+</form>
+
+<script>
+const modeSlider = document.getElementById("modeSlider");
+const modeLabel = document.getElementById("modeLabel");
+
+const players = [
+    {% for player in players %}
+    { id: {{ player.id }}, name: "{{ player.name }}", nickname: "{{ player.nickname or '' }}" },
+    {% endfor %}
+];
+
+const teams = [document.getElementById("team1"), document.getElementById("team2")];
+const teamInputs = [[], []]; // Mantener los inputs de cada equipo
+
+function createSearchBoxes(numPlayers) {
+    teams.forEach((team, teamIndex) => {
+        const h3Text = team.querySelector('h3').textContent;
+        team.innerHTML = `<h3>${h3Text}</h3>`;
+
+        for (let i = 0; i < numPlayers; i++) {
+            let searchBox = teamInputs[teamIndex][i];
+            let dropdown;
+
+            if (!searchBox) {
+                // Crear input y dropdown nuevo
+                searchBox = document.createElement("input");
+                searchBox.type = "text";
+                searchBox.placeholder = "Buscar jugador...";
+                searchBox.classList.add("teamSearch");
+
+                dropdown = document.createElement("div");
+                dropdown.classList.add("dropdown");
+
+                // Evento para limpiar buscador al click
+                searchBox.addEventListener("click", () => {
+                    searchBox.value = "";
+                    dropdown.innerHTML = '';
+                    dropdown.style.display = "none";
+                });
+
+                // Evento de escritura
+                searchBox.addEventListener("input", () => {
+                    const filter = searchBox.value.toLowerCase();
+                    if (!filter) { dropdown.style.display = "none"; return; }
+
+                    const matches = players.filter(p => {
+                        const fullName = `${p.name} - ${p.nickname}`.toLowerCase();
+                        return fullName.includes(filter);
+                    }).slice(0,5);
+
+                    dropdown.innerHTML = '';
+                    matches.forEach(p => {
+                        const div = document.createElement("div");
+                        div.textContent = `${p.name} - ${p.nickname}`;
+                        div.dataset.id = p.id;
+                        div.onclick = () => {
+                            searchBox.value = `${p.name} - ${p.nickname}`;
+                            const hidden = document.createElement("input");
+                            hidden.type = "hidden";
+                            hidden.name = "players";
+                            hidden.value = p.id;
+                            team.appendChild(hidden);
+                            dropdown.style.display = "none";
+                        };
+                        dropdown.appendChild(div);
+                    });
+                    dropdown.style.display = matches.length ? "block" : "none";
+                });
+
+                teamInputs[teamIndex][i] = searchBox;
+                team.appendChild(searchBox);
+                team.appendChild(dropdown);
+            } else {
+                // Reutilizar input existente
+                team.appendChild(searchBox);
+                dropdown = searchBox.nextElementSibling; // dropdown asociado
+                if (!dropdown || !dropdown.classList.contains('dropdown')) {
+                    dropdown = document.createElement("div");
+                    dropdown.classList.add("dropdown");
+                    team.insertBefore(dropdown, searchBox.nextSibling);
+                }
+            }
+        }
+    });
+}
+
+// Inicial 1v1
+createSearchBoxes(1);
+
+// Cambiar según slider
+modeSlider.addEventListener("input", () => {
+    modeLabel.textContent = modeSlider.value === "1" ? "1v1" : "2v2";
+    createSearchBoxes(modeSlider.value === "1" ? 1 : 2);
+});
+
+const form = document.querySelector("form");
+
+form.addEventListener("submit", (e) => {
+    const mode = modeSlider.value === "1" ? 1 : 2;
+    const teamsFilled = teams.map(team => team.querySelectorAll('input[type="hidden"]').length);
+
+    if (teamsFilled[0] < mode || teamsFilled[1] < mode) {
+        e.preventDefault();
+
+        const popup = document.createElement("div");
+        popup.textContent = `¡Debes seleccionar ${mode} jugador(es) por equipo!`;
+        popup.style.position = "fixed";
+        popup.style.top = "20px";
+        popup.style.left = "50%";
+        popup.style.transform = "translateX(-50%)";
+        popup.style.background = "#ff5555";
+        popup.style.color = "white";
+        popup.style.padding = "10px 20px";
+        popup.style.borderRadius = "10px";
+        popup.style.zIndex = 1000;
+        popup.style.fontWeight = "bold";
+        document.body.appendChild(popup);
+
+        setTimeout(() => popup.remove(), 5000);
+    }
+});
+
+</script>
+</body>
+</html>

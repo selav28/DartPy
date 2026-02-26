@@ -1,0 +1,39 @@
+Herramientas
+-------------------------
+Python
+VSCode
+SQLLite
+Venv
+FastApi
+Uvicorn
+SqlAlchemy
+
+
+Creación aplicación
+-------------------------
+Creamos entorno virtual con -> python -m venv venv
+Activamos entrando dentro de venv/scripts y hacemos .\activate
+
+Dentro del entorno virtual lanzaremos:
+Instalamos dependencias iniciales para poder levantar aplicación -> pip install fastapi uvicorn sqlalchemy
+Instalamos beautifulsoup4 y requests -> pip install beautifulsoup4 requests
+Instalamos jinja2 para el frontend -> pip install jinja2
+Instalamos Selenium para ayudar en el crawling -> pip install selenium
+Instalamos Webdriver manager para obtener el driver necesario del navegador -> pip install webdriver-manager
+Instalamos python-multipart para gestionar forms -> pip install python-multipart
+
+Creamos estructura básica
+dart-stats-app/
+│
+├── app/
+│   ├── main.py
+│   ├── database.py
+│   ├── models.py
+│   └── schemas.py
+│
+└── darts.db
+
+Lanzar aplicación
+-------------------------
+Lanzamos en terminal -> uvicorn app.main:app --reload
+Accedemos a ella mediante la URL -> http://127.0.0.1:8000
